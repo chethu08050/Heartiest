@@ -1,0 +1,166 @@
+{% extends "base.html" %}
+
+{% block title %}Register Student - Face Recognition Attendance System{% endblock %}
+
+{% block content %}
+<div class="max-w-2xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h2 class="text-2xl font-bold text-gray-800 mb-6">Register New Student</h2>
+        
+        <form id="registrationForm" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label for="name" class="block text-sm font-medium text-gray-700 mb-1">Full Name</label>
+                    <input type="text" id="name" name="name" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label for="reg_no" class="block text-sm font-medium text-gray-700 mb-1">Registration Number</label>
+                    <input type="text" id="reg_no" name="reg_no" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label for="department" class="block text-sm font-medium text-gray-700 mb-1">Department</label>
+                    <input type="text" id="department" name="department" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+                
+                <div>
+                    <label for="subject" class="block text-sm font-medium text-gray-700 mb-1">Subject/Class</label>
+                    <input type="text" id="subject" name="subject" required 
+                           class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+            
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Capture Face Image</label>
+                <div class="flex flex-col items-center">
+                    <video id="video" width="400" height="300" class="border border-gray-300 rounded-md mb-2"></video>
+                    <button type="button" id="captureBtn" class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded-md mb-2">
+                        Capture Image
+                    </button>
+                    <canvas id="canvas" style="display:none;"></canvas>
+                    <img id="capturedImg" src="" alt="Captured face" class="mt-2 border border-gray-300 rounded-md max-w-xs" style="display:none;">
+                    <input type="hidden" id="faceImage" name="faceImage" value="">
+                </div>
+            </div>
+            
+            <div class="flex items-center">
+                <input type="checkbox" id="consent" name="consent" required class="mr-2">
+                <label for="consent" class="text-sm text-gray-700">I agree to the use of my face image for attendance purposes</label>
+            </div>
+            
+            <div class="pt-4">
+                <button type="submit" id="registerBtn" class="w-full bg-green-500 hover:bg-green-600 text-white py-3 rounded-md font-medium">
+                    Register Student
+                </button>
+            </div>
+        </form>
+        
+        <div id="message" class="mt-4 hidden p-3 rounded-md"></div>
+    </div>
+</div>
+
+<script>
+    // Access the video element
+    const video = document.getElementById('video');
+    const canvas = document.getElementById('canvas');
+    const capturedImg = document.getElementById('capturedImg');
+    const captureBtn = document.getElementById('captureBtn');
+    const faceImageInput = document.getElementById('faceImage');
+    const registrationForm = document.getElementById('registrationForm');
+    const messageDiv = document.getElementById('message');
+
+    // Get access to the camera
+    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+            .then(function(stream) {
+                video.srcObject = stream;
+            })
+            .catch(function(error) {
+                console.error("Camera access error:", error);
+                showMessage("Could not access the camera. Please check permissions.", "error");
+            });
+    }
+
+    // Capture image from video
+    captureBtn.addEventListener('click', function() {
+        const context = canvas.getContext('2d');
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        context.drawImage(video, 0, 0, canvas.width, canvas.height);
+        
+        // Convert captured image to base64
+        const imageDataUrl = canvas.toDataURL('image/jpeg');
+        capturedImg.src = imageDataUrl;
+        capturedImg.style.display = 'block';
+        faceImageInput.value = imageDataUrl;
+        
+        showMessage("Image captured successfully! You can retake if needed.", "success");
+    });
+
+    // Form submission
+    registrationForm.addEventListener('submit', async function(e) {
+        e.preventDefault();
+        
+        const formData = {
+            name: document.getElementById('name').value,
+            reg_no: document.getElementById('reg_no').value,
+            department: document.getElementById('department').value,
+            face_image: faceImageInput.value
+        };
+
+        // Disable submit button to prevent multiple submissions
+        const registerBtn = document.getElementById('registerBtn');
+        registerBtn.disabled = true;
+        registerBtn.textContent = 'Registering...';
+
+        try {
+            const response = await axios.post('/api/students/', formData);
+            
+            if (response.status === 200) {
+                showMessage(`Student ${formData.name} registered successfully!`, "success");
+                
+                // Reset form
+                registrationForm.reset();
+                capturedImg.style.display = 'none';
+                faceImageInput.value = '';
+            } else {
+                throw new Error(response.data.detail || 'Registration failed');
+            }
+        } catch (error) {
+            let errorMessage = 'Registration failed. ';
+            if (error.response) {
+                errorMessage += error.response.data.detail || error.response.statusText;
+            } else if (error.request) {
+                errorMessage += 'Network error. Please check your connection.';
+            } else {
+                errorMessage += error.message;
+            }
+            showMessage(errorMessage, "error");
+        } finally {
+            // Re-enable submit button
+            registerBtn.disabled = false;
+            registerBtn.textContent = 'Register Student';
+        }
+    });
+
+    // Show message helper function
+    function showMessage(text, type) {
+        messageDiv.textContent = text;
+        messageDiv.className = `mt-4 p-3 rounded-md ${
+            type === 'error' ? 'bg-red-100 text-red-700 border border-red-300' : 
+            type === 'success' ? 'bg-green-100 text-green-700 border border-green-300' : 
+            'bg-blue-100 text-blue-700 border border-blue-300'
+        }`;
+        messageDiv.classList.remove('hidden');
+        
+        // Auto-hide message after 5 seconds
+        setTimeout(() => {
+            messageDiv.classList.add('hidden');
+        }, 5000);
+    }
+</script>
+{% endblock %}

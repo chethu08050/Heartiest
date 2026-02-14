@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto">
+    <div class="bg-white rounded-lg shadow-md p-6 mb-8">
+        <h2 class="text-2xl font-bold text-gray-800 mb-4">Welcome to Face Recognition Attendance System</h2>
+        <p class="text-gray-600 mb-6">
+            Our advanced system uses artificial intelligence to accurately recognize faces and mark attendance automatically.
+            Say goodbye to manual attendance taking and hello to seamless, secure, and efficient attendance tracking.
+        </p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="bg-blue-50 p-4 rounded-lg border border-blue-100">
+                <h3 class="font-semibold text-blue-800 mb-2">Real-time Recognition</h3>
+                <p class="text-sm text-gray-600">Instantly recognize and verify student identities using advanced face recognition technology.</p>
+            </div>
+            
+            <div class="bg-green-50 p-4 rounded-lg border border-green-100">
+                <h3 class="font-semibold text-green-800 mb-2">Anti-Spoofing</h3>
+                <p class="text-sm text-gray-600">Built-in liveness detection to prevent fraudulent attendance using photos.</p>
+            </div>
+            
+            <div class="bg-purple-50 p-4 rounded-lg border border-purple-100">
+                <h3 class="font-semibold text-purple-800 mb-2">Analytics Dashboard</h3>
+                <p class="text-sm text-gray-600">Comprehensive reporting and analytics to track attendance patterns.</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-md p-6">
+        <h3 class="text-xl font-bold text-gray-800 mb-4">Quick Actions</h3>
+        <div class="flex flex-wrap gap-4">
+            <a href="/register" class="bg-blue-500 hover:bg-blue-600 text-white px-6 py-3 rounded-lg transition duration-300">
+                Register New Student
+            </a>
+            <a href="/attendance" class="bg-green-500 hover:bg-green-600 text-white px-6 py-3 rounded-lg transition duration-300">
+                Mark Attendance
+            </a>
+            <a href="/dashboard" class="bg-purple-500 hover:bg-purple-600 text-white px-6 py-3 rounded-lg transition duration-300">
+                View Dashboard
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}
